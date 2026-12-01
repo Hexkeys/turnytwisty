@@ -1,30 +1,28 @@
-# Round & Round Inc. — Browser Game
+# Turny Twisty
 
-An unofficial, browser-playable incremental game inspired by the revolving-door business concept. The game runs directly on this site; it does not send players to Steam or require an install.
+An unofficial, browser-playable revolving-door incremental game inspired by the broad gameplay concept of **Round and Round Inc.** It is an independent fan-inspired project with original code and artwork.
 
 ## Play
 
-Open the published GitHub Pages site and scroll to **Play the Game** (the game is also linked from the main navigation and hero). Click **Spin the Door** to welcome visitors and earn credits, then purchase upgrades:
+Visit the GitHub Pages site and open **Play**, or go directly to:
 
-- **Reinforced blades** increase visitors per manual spin.
-- **Automatic motor** generates visitors and credits each second.
-- **Wider entrance** multiplies the visitors earned per spin and per second.
+`/play/`
 
-Progress is saved in local browser storage on the device you play on. Use **Reset Local Save** inside the game to start over.
+The game supports pointer/touch circle-cranking, a spin button, rotation assist (toggle Assist and hold Space), flywheel-style coasting, automatic motors, blade upgrades, entrance upgrades, temporary boost, pause, and local browser saves.
 
-## Project files
+## Project structure
 
-- `index.html` — game screen and page structure
-- `styles.css` — responsive design and animations
-- `script.js` — game logic, upgrades, and local save system
-- `.github/workflows/pages.yml` — automatic GitHub Pages deployment
+- `index.html` — project landing page
+- `play/index.html` — standalone game page
+- `play/play.css` — isolated game styling
+- `play/game.js` — standalone game logic and local save
+- `styles.css`, `script.js` — landing page and legacy game styles/logic
+- `.github/workflows/pages.yml` — GitHub Pages deployment
 
 ## Run locally
 
-Open `index.html` in a modern browser. No build step, server, package install, or external game service is required.
+Open `index.html` in a modern browser, or serve this folder with any static web server. No build step or package install is required.
 
-## Deploy
+## Credit and disclaimer
 
-GitHub Actions deploys the root folder to GitHub Pages when changes are pushed to `main`.
-
-This is an unofficial fan project and is not affiliated with or endorsed by the game's developer or publisher.
+Inspired by **Round and Round Inc.** and its revolving-door game concept. This is an unofficial fan-inspired project, not affiliated with, endorsed by, or sponsored by the original developer or publisher. All code and artwork in this repository are independently created; no Steam game assets or proprietary source code are included. Please support the original game and its creators on Steam.
