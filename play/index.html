@@ -4,58 +4,89 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#ffffff">
-  <meta name="description" content="Play the Round and Round Inc. revolving door browser game.">
-  <title>Play — Round & Round Inc.</title>
-  <link rel="stylesheet" href="../styles.css">
-  <script src="../script.js" defer></script>
+  <meta name="description" content="An unofficial revolving-door incremental browser game inspired by Round and Round Inc.">
+  <title>Play — Turny Twisty</title>
+  <link rel="stylesheet" href="play.css">
+  <script src="game.js" defer></script>
 </head>
 <body class="play-page">
-  <main class="play-screen">
-    <button class="pause-button" id="pause-button" type="button" aria-label="Pause game">Ⅱ</button>
-    <div class="play-hud">
-      <div class="hud-cash"><span class="coin-dot">●</span><strong id="cash-stat">0</strong></div>
-      <div class="hud-rate">♟ <span id="rate-stat">0<span>/min</span></span></div>
-      <div class="hud-sub">Admitted this run <b id="visitor-stat">0</b></div>
-      <div class="hud-sub">A tiny fraction of humanity</div>
-    </div>
+  <main class="game" id="game">
+    <button class="pause" id="pause" aria-label="Pause game" type="button">Ⅱ</button>
+    <header class="hud">
+      <div class="money"><span class="coin">●</span><strong id="cash">0</strong></div>
+      <div class="rate">♟ <span id="rate">0</span> / min</div>
+      <div class="run-total">Admitted this run <b id="visitors">0</b></div>
+      <div class="humanity"><span id="humanity">0.000000%</span> of humanity</div>
+    </header>
 
-    <section class="door-world" aria-label="Revolving door game area">
-      <div class="walkway"></div>
-      <div class="walkway-shadow"></div>
-      <div class="door-orbit"></div>
-      <div class="door-shell">
-        <div class="door-shell-inner"></div>
-        <div class="game-door" id="game-door" aria-label="Revolving door">
-          <span class="game-spoke blade-one"></span><span class="game-spoke blade-two"></span>
-          <span class="game-spoke blade-three"></span><span class="game-spoke blade-four"></span><b></b>
-        </div>
-        <div class="door-hub"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-        <div class="door-glass"></div>
-      </div>
-      <div class="visitor v1"></div><div class="visitor v2"></div><div class="visitor v3"></div>
-      <div class="visitor v4"></div><div class="visitor v5"></div>
-      <span class="game-float" id="game-float" aria-live="polite">+1</span>
-      <div class="crank-ring" id="crank-ring" aria-hidden="true"><i></i><i></i><i></i><span>↻</span></div>
+    <section class="world" id="world" aria-label="Drag around the revolving door to spin it">
+      <svg class="scene" viewBox="0 0 1000 650" role="img" aria-label="An isometric revolving door on a long diagonal walkway">
+        <defs>
+          <linearGradient id="walkTop" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#fff"/><stop offset=".48" stop-color="#f7f7f7"/><stop offset=".54" stop-color="#d6d6d6"/><stop offset="1" stop-color="#fff"/>
+          </linearGradient>
+          <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#fff"/><stop offset=".48" stop-color="#e5e5e5"/><stop offset=".72" stop-color="#fff"/><stop offset="1" stop-color="#d8d8d8"/>
+          </linearGradient>
+          <linearGradient id="blade" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#111"/><stop offset=".72" stop-color="#303030"/><stop offset="1" stop-color="#080808"/>
+          </linearGradient>
+          <filter id="softShadow" x="-30%" y="-30%" width="160%" height="170%">
+            <feGaussianBlur stdDeviation="9"/>
+          </filter>
+        </defs>
+        <path d="M-120 78 L1050 485 L1050 535 L-120 128Z" fill="#000" opacity=".12" filter="url(#softShadow)"/>
+        <path d="M-100 48 L1100 468 L1100 514 L-100 94Z" fill="url(#walkTop)" stroke="#333" stroke-width="2"/>
+        <path d="M-100 94 L1100 514" stroke="#777" stroke-width="1"/>
+        <path d="M-100 48 L1100 468" stroke="#777" stroke-width="1"/>
+        <path d="M-100 56 L1100 476" stroke="#fff" stroke-width="5" opacity=".8"/>
+        <ellipse cx="510" cy="315" rx="180" ry="119" fill="none" stroke="#222" stroke-width="1.5" stroke-dasharray="5 7" transform="rotate(-22 510 315)"/>
+        <ellipse cx="510" cy="323" rx="149" ry="112" fill="#000" opacity=".13" filter="url(#softShadow)"/>
+        <!-- Curved outer door wings -->
+        <path d="M385 220 C361 250 355 311 378 363 C392 394 420 413 454 416 L463 390 C428 374 411 346 408 310 C404 275 416 246 443 223Z" fill="url(#glass)" stroke="#444" stroke-width="2"/>
+        <path d="M569 210 C608 232 634 269 635 309 C637 352 611 390 572 410 L555 386 C584 360 598 335 595 307 C592 275 575 249 548 231Z" fill="url(#glass)" stroke="#444" stroke-width="2"/>
+        <path d="M385 220 C410 203 439 196 465 200 L463 219 C432 221 413 236 399 257Z" fill="#d9d9d9" stroke="#555"/>
+        <path d="M569 210 C594 224 614 244 625 270 L605 280 C593 255 576 239 548 231Z" fill="#eee" stroke="#555"/>
+        <!-- Door rotor: only this group rotates -->
+        <g id="rotor" transform="translate(510 310)">
+          <path d="M0 0 C38 -7 91 -32 111 -73 C119 -89 130 -89 137 -76 C145 -59 127 -24 101 -4 C72 18 34 24 0 17Z" fill="url(#blade)" stroke="#080808" stroke-width="2"/>
+          <path d="M0 0 C7 38 32 88 73 108 C89 116 88 128 74 135 C57 143 22 124 3 98 C-18 69 -23 34 -17 0Z" fill="url(#blade)" stroke="#080808" stroke-width="2"/>
+          <path d="M0 0 C-38 7 -91 32 -111 73 C-119 89 -130 89 -137 76 C-145 59 -127 24 -101 4 C-72 -18 -34 -24 0 -17Z" fill="url(#blade)" stroke="#080808" stroke-width="2"/>
+          <path d="M0 0 C-7 -38 -32 -88 -73 -108 C-89 -116 -88 -128 -74 -135 C-57 -143 -22 -124 -3 -98 C18 -69 23 -34 17 0Z" fill="url(#blade)" stroke="#080808" stroke-width="2"/>
+          <circle r="38" fill="#f7f7f7" stroke="#171717" stroke-width="4"/>
+          <circle r="30" fill="none" stroke="#666" stroke-width="2"/>
+          <g stroke="#333" stroke-width="5">
+            <path d="M0 -29V29 M-29 0H29 M-21 -21L21 21 M21 -21L-21 21"/>
+          </g>
+          <circle r="9" fill="#fff" stroke="#111" stroke-width="3"/>
+        </g>
+        <!-- tiny visitors -->
+        <g fill="#111" stroke="#111" stroke-linecap="round">
+          <g transform="translate(407 394)"><circle cy="-10" r="7"/><path d="M-5 -2L-8 18M5 -2L8 18M-5 3L-13 11M5 3L13 11" fill="none" stroke-width="5"/></g>
+          <g transform="translate(437 414) scale(.85)"><circle cy="-10" r="7"/><path d="M-5 -2L-8 18M5 -2L8 18M-5 3L-13 11M5 3L13 11" fill="none" stroke-width="5"/></g>
+          <g transform="translate(466 385) scale(.78)"><circle cy="-10" r="7"/><path d="M-5 -2L-8 18M5 -2L8 18M-5 3L-13 11M5 3L13 11" fill="none" stroke-width="5"/></g>
+          <g transform="translate(610 267) scale(.72)"><circle cy="-10" r="7"/><path d="M-5 -2L-8 18M5 -2L8 18M-5 3L-13 11M5 3L13 11" fill="none" stroke-width="5"/></g>
+          <g transform="translate(618 292) scale(.68)"><circle cy="-10" r="7"/><path d="M-5 -2L-8 18M5 -2L8 18M-5 3L-13 11M5 3L13 11" fill="none" stroke-width="5"/></g>
+        </g>
+      </svg>
+      <div class="crank-guide" id="crank-guide">↻</div>
+      <div class="float" id="float" aria-live="polite"></div>
     </section>
 
-    <div class="play-toolbar" aria-label="Door upgrades and controls">
-      <button class="tool-button" id="buy-blades" type="button"><span>◖</span><small>25</small><em>Blades</em></button>
-      <button class="tool-button" id="buy-motor" type="button"><span>⚙</span><small>60</small><em>Motor</em></button>
-      <button class="tool-button" id="buy-lobby" type="button"><span>◎</span><small>80</small><em>Entrance</em></button>
-      <button class="tool-button" id="boost-button" type="button"><span>ϟ</span><small>100</small><em>Boost</em></button>
-      <button class="tool-button crank-tool" id="spin-button" type="button"><span>↻</span><small>Free</small><em>Crank</em></button>
-      <label class="tool-button assist-tool" title="Enable, then hold Space to assist"><input type="checkbox" id="assist-toggle"><span>⟳</span><small>Space</small><em>Assist</em></label>
-    </div>
-
-    <div class="hidden-game-data" aria-hidden="true">
-      <span id="spin-stat">0</span><span id="blade-cost">25</span><span id="motor-cost">60</span><span id="lobby-cost">80</span>
-      <span id="blade-desc"></span><span id="motor-desc"></span><span id="lobby-desc"></span>
-      <span id="milestone-label"></span><span id="milestone-fill"></span>
-      <span id="gulp-value"></span><span id="gulp-fill"></span><span id="flywheel-value"></span><span id="flywheel-fill"></span><span id="combo-readout"></span>
-      <button id="reset-game" type="button">Reset</button>
-    </div>
-    <a class="back-home" href="../">← ROUND & ROUND INC.</a>
-    <p class="play-instruction">DRAG IN A CIRCLE TO SPIN · ENABLE ASSIST AND HOLD SPACE</p>
+    <nav class="upgrade-bar" aria-label="Game upgrades">
+      <button class="upgrade" id="spin" type="button"><span class="glyph">↻</span><small>FREE</small><b>SPIN</b></button>
+      <button class="upgrade" id="blades" type="button"><span class="glyph">◒</span><small id="blades-cost">25</small><b>BLADES</b></button>
+      <button class="upgrade" id="motor" type="button"><span class="glyph">⚙</span><small id="motor-cost">60</small><b>MOTOR</b></button>
+      <button class="upgrade" id="entrance" type="button"><span class="glyph">◎</span><small id="entrance-cost">80</small><b>ENTRANCE</b></button>
+      <button class="upgrade" id="boost" type="button"><span class="glyph">ϟ</span><small>100</small><b>BOOST</b></button>
+      <button class="upgrade assist" id="assist" type="button" aria-pressed="false"><span class="glyph">⟳</span><small>SPACE</small><b>ASSIST</b></button>
+    </nav>
+    <div class="tip" id="tip">DRAG A CIRCLE AROUND THE DOOR TO SPIN</div>
+    <footer class="credit">
+      <a href="../">TURNY TWISTY</a>
+      <span>Unofficial fan-inspired project. Inspired by <i>Round and Round Inc.</i> by its original creators; not affiliated with or endorsed by them. Original code and artwork.</span>
+    </footer>
+    <div class="paused-cover" id="paused-cover" hidden>PAUSED <button id="resume" type="button">RESUME</button></div>
   </main>
 </body>
 </html>
