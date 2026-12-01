@@ -23,6 +23,7 @@
     <nav class="nav" aria-label="Main navigation">
       <a href="#about">THE LOOP</a>
       <a href="#features">FEATURES</a>
+      <a href="#play">PLAY DEMO</a>
       <a href="#progress">THE BIGGER PICTURE</a>
       <a class="nav-cta" href="https://store.steampowered.com/app/5455960/Round_and_Round_Inc/" target="_blank" rel="noopener">VIEW ON STEAM <span>↗</span></a>
     </nav>
@@ -81,8 +82,41 @@
       </div>
     </section>
 
+    <section class="game-section section-pad" id="play">
+      <div class="section-kicker"><span>03 / PLAY THE LOOP</span><span>YOUR FIRST DOOR EMPIRE STARTS HERE</span></div>
+      <div class="game-heading"><div><p class="eyebrow"><span class="live-dot"></span> INTERACTIVE MINI GAME</p><h2>Make the door<br><em>work for you.</em></h2></div><p>Click to spin, bring in visitors, earn credits and reinvest in a faster, bigger operation. Your progress is saved in this browser.</p></div>
+      <div class="game-board">
+        <div class="game-main">
+          <div class="game-topline"><span>LIVE OPERATIONS</span><span class="game-status"><i></i> RUNNING</span></div>
+          <div class="game-door-wrap">
+            <div class="game-orbit"></div>
+            <div class="game-door" id="game-door" aria-hidden="true"><span class="game-spoke"></span><span class="game-spoke"></span><span class="game-spoke"></span><span class="game-spoke"></span><b></b></div>
+            <span class="game-float" id="game-float" aria-live="polite">+1 VISITOR</span>
+          </div>
+          <button class="spin-button" id="spin-button" type="button">SPIN THE DOOR <span>↻</span></button>
+          <p class="game-hint">TAP OR CLICK TO KEEP THE CROWD MOVING</p>
+        </div>
+        <div class="game-side">
+          <div class="stats-grid">
+            <div class="stat"><small>CREDITS</small><strong id="cash-stat">0</strong><span>ready to reinvest</span></div>
+            <div class="stat"><small>VISITORS</small><strong id="visitor-stat">0</strong><span>welcomed inside</span></div>
+            <div class="stat"><small>DOOR SPINS</small><strong id="spin-stat">0</strong><span>and counting</span></div>
+            <div class="stat"><small>INCOME RATE</small><strong id="rate-stat">0<span>/s</span></strong><span>automatic visitors</span></div>
+          </div>
+          <div class="upgrade-title"><span>INVEST IN THE BUSINESS</span><span>UPGRADES</span></div>
+          <div class="upgrade-list">
+            <article class="upgrade-row"><div class="upgrade-icon">✳</div><div class="upgrade-info"><strong>Reinforced blades</strong><small id="blade-desc">More visitors per manual spin</small></div><button class="buy-button" id="buy-blades">BUY <b id="blade-cost">25</b></button></article>
+            <article class="upgrade-row"><div class="upgrade-icon">⚙</div><div class="upgrade-info"><strong>Automatic motor</strong><small id="motor-desc">Let the door spin by itself</small></div><button class="buy-button" id="buy-motor">BUY <b id="motor-cost">60</b></button></article>
+            <article class="upgrade-row"><div class="upgrade-icon">◎</div><div class="upgrade-info"><strong>Wider entrance</strong><small id="lobby-desc">More visitors per rotation</small></div><button class="buy-button" id="buy-lobby">BUY <b id="lobby-cost">80</b></button></article>
+          </div>
+          <div class="next-milestone"><div><span>NEXT MILESTONE</span><strong id="milestone-label">100 VISITORS</strong></div><div class="milestone-track"><i id="milestone-fill"></i></div></div>
+          <button class="reset-game" id="reset-game" type="button">RESET LOCAL SAVE</button>
+        </div>
+      </div>
+    </section>
+
     <section class="scale-section section-pad" id="progress">
-      <div class="section-kicker"><span>03 / THINK BIGGER</span><span>THE NEXT STOP IS ALWAYS BIGGER</span></div>
+      <div class="section-kicker"><span>04 / THINK BIGGER</span><span>THE NEXT STOP IS ALWAYS BIGGER</span></div>
       <div class="scale-layout">
         <div><h2>From corner shop<br>to <em>city scale.</em></h2><p class="scale-copy">The door grows. The crowds grow. The business gets wonderfully, absurdly ambitious. Keep improving your setup and see just how far one revolving door can go.</p><a class="button button-light" href="https://store.steampowered.com/app/5455960/Round_and_Round_Inc/" target="_blank" rel="noopener">SEE IT ON STEAM <span>↗</span></a></div>
         <div class="scale-diagram">
