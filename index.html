@@ -75,8 +75,15 @@
             <div class="game-door" id="game-door" aria-hidden="true"><span class="game-spoke"></span><span class="game-spoke"></span><span class="game-spoke"></span><span class="game-spoke"></span><b></b></div>
             <span class="game-float" id="game-float" aria-live="polite">+1 VISITOR</span>
           </div>
+          <div class="crank-ring" id="crank-ring" aria-hidden="true"><i></i><i></i><i></i><span>CRANK</span></div>
           <button class="spin-button" id="spin-button" type="button">SPIN THE DOOR <span>↻</span></button>
-          <p class="game-hint">TAP OR CLICK TO KEEP THE CROWD MOVING</p>
+          <p class="game-hint" id="game-hint">DRAW CIRCLES AROUND THE DOOR · HOLD SPACE TO ASSIST</p>
+          <div class="drive-controls">
+            <label class="assist-toggle"><input type="checkbox" id="assist-toggle"><span class="toggle-track"></span><span>ROTATION ASSIST</span></label>
+            <div class="charge-block"><div class="charge-label"><span>GULP CHARGE</span><b id="gulp-value">0%</b></div><div class="charge-track"><i id="gulp-fill"></i></div></div>
+            <div class="charge-block"><div class="charge-label"><span>FLYWHEEL ENERGY</span><b id="flywheel-value">0%</b></div><div class="charge-track flywheel-track"><i id="flywheel-fill"></i></div></div>
+            <div class="drive-actions"><button class="boost-button" id="boost-button" type="button">SPEED BOOST <small>1.4× · 30 SEC</small></button><span class="combo-readout" id="combo-readout">FLING COMBO <b>×0</b></span></div>
+          </div>
         </div>
         <div class="game-side">
           <div class="stats-grid">
