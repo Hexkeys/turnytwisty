@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="Play the Round and Round Inc. revolving door browser game.">
+  <title>Play — Round & Round Inc.</title>
+  <link rel="stylesheet" href="../styles.css">
+  <script src="../script.js" defer></script>
+</head>
+<body class="play-page">
+  <main class="play-screen">
+    <button class="pause-button" id="pause-button" type="button" aria-label="Pause game">Ⅱ</button>
+    <div class="play-hud">
+      <div class="hud-cash"><span class="coin-dot">●</span><strong id="cash-stat">0</strong></div>
+      <div class="hud-rate">♟ <span id="rate-stat">0<span>/min</span></span></div>
+      <div class="hud-sub">Admitted this run <b id="visitor-stat">0</b></div>
+      <div class="hud-sub">A tiny fraction of humanity</div>
+    </div>
+
+    <section class="door-world" aria-label="Revolving door game area">
+      <div class="walkway"></div>
+      <div class="walkway-shadow"></div>
+      <div class="door-orbit"></div>
+      <div class="door-shell">
+        <div class="door-shell-inner"></div>
+        <div class="game-door" id="game-door" aria-label="Revolving door">
+          <span class="game-spoke blade-one"></span><span class="game-spoke blade-two"></span>
+          <span class="game-spoke blade-three"></span><span class="game-spoke blade-four"></span><b></b>
+        </div>
+        <div class="door-hub"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="door-glass"></div>
+      </div>
+      <div class="visitor v1"></div><div class="visitor v2"></div><div class="visitor v3"></div>
+      <div class="visitor v4"></div><div class="visitor v5"></div>
+      <span class="game-float" id="game-float" aria-live="polite">+1</span>
+      <div class="crank-ring" id="crank-ring" aria-hidden="true"><i></i><i></i><i></i><span>↻</span></div>
+    </section>
+
+    <div class="play-toolbar" aria-label="Door upgrades and controls">
+      <button class="tool-button" id="buy-blades" type="button"><span>◖</span><small>25</small><em>Blades</em></button>
+      <button class="tool-button" id="buy-motor" type="button"><span>⚙</span><small>60</small><em>Motor</em></button>
+      <button class="tool-button" id="buy-lobby" type="button"><span>◎</span><small>80</small><em>Entrance</em></button>
+      <button class="tool-button" id="boost-button" type="button"><span>ϟ</span><small>100</small><em>Boost</em></button>
+      <button class="tool-button crank-tool" id="spin-button" type="button"><span>↻</span><small>Free</small><em>Crank</em></button>
+      <label class="tool-button assist-tool" title="Enable, then hold Space to assist"><input type="checkbox" id="assist-toggle"><span>⟳</span><small>Space</small><em>Assist</em></label>
+    </div>
+
+    <div class="hidden-game-data" aria-hidden="true">
+      <span id="spin-stat">0</span><span id="blade-cost">25</span><span id="motor-cost">60</span><span id="lobby-cost">80</span>
+      <span id="blade-desc"></span><span id="motor-desc"></span><span id="lobby-desc"></span>
+      <span id="milestone-label"></span><span id="milestone-fill"></span>
+      <span id="gulp-value"></span><span id="gulp-fill"></span><span id="flywheel-value"></span><span id="flywheel-fill"></span><span id="combo-readout"></span>
+      <button id="reset-game" type="button">Reset</button>
+    </div>
+    <a class="back-home" href="../">← ROUND & ROUND INC.</a>
+    <p class="play-instruction">DRAG IN A CIRCLE TO SPIN · ENABLE ASSIST AND HOLD SPACE</p>
+  </main>
+</body>
+</html>
