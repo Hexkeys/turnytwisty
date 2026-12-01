@@ -32,7 +32,7 @@ if (year) year.textContent = new Date().getFullYear();
   });
   let state = fresh();
   try {
-    const saved = JSON.parse(localStorage.getItem(SAVE_KEY) || "null");
+    const saved = JSON.parse(localStorage.getItem(SAVE_KEY) || localStorage.getItem("round-round-door-save-v1") || "null");
     if (saved && typeof saved === "object") {
       for (const key of Object.keys(fresh())) {
         if (Number.isFinite(saved[key]) && saved[key] >= 0) state[key] = saved[key];
