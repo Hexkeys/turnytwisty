@@ -48,6 +48,8 @@
         <path d="M569 210 C608 232 634 269 635 309 C637 352 611 390 572 410 L555 386 C584 360 598 335 595 307 C592 275 575 249 548 231Z" fill="url(#glass)" stroke="#444" stroke-width="2"/>
         <path d="M385 220 C410 203 439 196 465 200 L463 219 C432 221 413 236 399 257Z" fill="#d9d9d9" stroke="#555"/>
         <path d="M569 210 C594 224 614 244 625 270 L605 280 C593 255 576 239 548 231Z" fill="#eee" stroke="#555"/>
+        <!-- Visitors are drawn under the moving blades so the mechanism visibly occludes them -->
+        <g id="visitors-layer"></g>
         <!-- Door rotor: only this group rotates -->
         <g id="rotor" transform="translate(510 310)">
           <path d="M0 0 C38 -7 91 -32 111 -73 C119 -89 130 -89 137 -76 C145 -59 127 -24 101 -4 C72 18 34 24 0 17Z" fill="url(#blade)" stroke="#080808" stroke-width="2"/>
@@ -61,8 +63,6 @@
           </g>
           <circle r="9" fill="#fff" stroke="#111" stroke-width="3"/>
         </g>
-        <!-- animated visitor layer -->
-        <g id="visitors-layer"></g>
         </g>
       </svg>
       <div class="crank-guide" id="crank-guide">↻</div>
