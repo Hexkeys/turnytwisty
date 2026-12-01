@@ -1,28 +1,30 @@
-# Round & Round Inc. — Fan Landing Page
+# Round & Round Inc. — Browser Game
 
-An unofficial, responsive fan-made landing page inspired by the themes and monochrome presentation of **Round and Round Inc.** It uses original HTML, CSS illustrations, and copy; it does not reproduce Steam screenshots, game artwork, logos, or proprietary assets.
+An unofficial, browser-playable incremental game inspired by the revolving-door business concept. The game runs directly on this site; it does not send players to Steam or require an install.
 
-## Files
+## Play
 
-- `index.html` — page structure and content
-- `styles.css` — responsive layout, typography, illustrations, and motion
-- `script.js` — mobile navigation and small page interactions
+Open the published GitHub Pages site and scroll to **Play the Game** (the game is also linked from the main navigation and hero). Click **Spin the Door** to welcome visitors and earn credits, then purchase upgrades:
+
+- **Reinforced blades** increase visitors per manual spin.
+- **Automatic motor** generates visitors and credits each second.
+- **Wider entrance** multiplies the visitors earned per spin and per second.
+
+Progress is saved in local browser storage on the device you play on. Use **Reset Local Save** inside the game to start over.
+
+## Project files
+
+- `index.html` — game screen and page structure
+- `styles.css` — responsive design and animations
+- `script.js` — game logic, upgrades, and local save system
+- `.github/workflows/pages.yml` — automatic GitHub Pages deployment
 
 ## Run locally
 
-Open `index.html` in a browser. No build step or package installation is required.
+Open `index.html` in a modern browser. No build step, server, package install, or external game service is required.
 
-## Publish with GitHub Pages
+## Deploy
 
-1. Open the repository **Settings → Pages**.
-2. Under **Build and deployment**, choose **Deploy from a branch**.
-3. Select branch **main** and folder **/(root)**, then save.
-4. Wait for the Pages deployment to finish. GitHub will show the published URL in the Pages settings.
-
-The repository also contains a GitHub Actions workflow for automatic Pages deployment on pushes to `main`.
-
-## Reference
-
-Game page: https://store.steampowered.com/app/5455960/Round_and_Round_Inc/
+GitHub Actions deploys the root folder to GitHub Pages when changes are pushed to `main`.
 
 This is an unofficial fan project and is not affiliated with or endorsed by the game's developer or publisher.
