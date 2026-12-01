@@ -47,7 +47,7 @@ if (year) year.textContent = new Date().getFullYear();
   const boostButton = $("boost-button");
   let pointerDown = false, pointerId = null, lastPointerAngle = null;
   let assistHeld = false, lastTick = performance.now(), lastCrank = 0;
-  let rotationSpeed = 0, tickHandle = 0, boostTimer = 0;
+  let rotationSpeed = 0, tickHandle = 0, boostTimer = 0, paused = false;\n  const pauseButton = $("pause-button");\n  if (pauseButton) pauseButton.addEventListener("click", () => { paused = !paused; pauseButton.textContent = paused ? "▶" : "Ⅱ"; pauseButton.setAttribute("aria-label", paused ? "Resume game" : "Pause game"); });
   const costs = () => ({
     blades: Math.floor(25 * Math.pow(1.65, state.power - 1)),
     motor: Math.floor(60 * Math.pow(1.85, state.auto)),
