@@ -42,7 +42,7 @@ if (year) year.textContent = new Date().getFullYear();
 
   const door = $("game-door");
   const ring = $("crank-ring");
-  const wrap = document.querySelector(".game-door-wrap");
+  const wrap = document.querySelector(".game-door-wrap") || document.querySelector(".door-world");
   const assist = $("assist-toggle");
   const boostButton = $("boost-button");
   let pointerDown = false, pointerId = null, lastPointerAngle = null;
@@ -113,7 +113,7 @@ if (year) year.textContent = new Date().getFullYear();
     const velocity = Math.min(maxSpeed(), Math.abs(delta) * 2.4 * gearFactor * boostFactor);
     rotationSpeed = Math.min(maxSpeed(), rotationSpeed + velocity * 0.38);
     state.angle += delta * gearFactor * 1.15;
-    door.style.transform = "rotate(" + state.angle + "deg)";
+    door.style.setProperty("--door-angle", state.angle + "deg");
     state.flywheel = Math.min(100, state.flywheel + Math.abs(delta) * 0.32);
     state.gulp = Math.min(100, state.gulp + Math.abs(delta) * 0.22);
     if (manual && Math.abs(delta) > 2) {
@@ -189,7 +189,7 @@ if (year) year.textContent = new Date().getFullYear();
   });
   $("reset-game").addEventListener("click", () => {
     if (!window.confirm("Reset your local door business and start over?")) return;
-    state = fresh(); rotationSpeed = 0; save(); render(); door.style.transform = "rotate(0deg)";
+    state = fresh(); rotationSpeed = 0; save(); render(); door.style.setProperty("--door-angle", "0deg");
   });
 
   // Fixed-step simulation: flywheel coasts down, auto-drive contributes energy,
@@ -212,7 +212,7 @@ if (year) year.textContent = new Date().getFullYear();
       rotationSpeed = Math.max(0, rotationSpeed - 90 * dt);
     }
     if (rotationSpeed > 0.5) {
-      door.style.transform = "rotate(" + state.angle + "deg)";
+      door.style.setProperty("--door-angle", state.angle + "deg");
       state.flywheel = Math.min(100, state.flywheel + rotationSpeed * dt * 0.012);
       state.gulp = Math.min(100, state.gulp + 3.3 * dt);
     }
