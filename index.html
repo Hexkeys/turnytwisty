@@ -23,9 +23,9 @@
     <nav class="nav" aria-label="Main navigation">
       <a href="#about">THE LOOP</a>
       <a href="#features">FEATURES</a>
-      <a href="#play">PLAY DEMO</a>
+      <a href="play/">PLAY</a>
       <a href="#progress">THE BIGGER PICTURE</a>
-      <a class="nav-cta" href="#play">PLAY THE GAME <span>↓</span></a>
+      <a class="nav-cta" href="play/">PLAY THE GAME <span>↓</span></a>
     </nav>
   </header>
 
@@ -36,7 +36,7 @@
         <h1>ONE DOOR.<br><em>ALL OF</em><br>HUMANITY.</h1>
         <p class="hero-lede">Start with a corner shop and a humble revolving door. Keep it turning, welcome the crowds, and build an entrance big enough for the world.</p>
         <div class="hero-actions">
-          <a class="button button-dark" href="#play">PLAY IN YOUR BROWSER <span>↓</span></a>
+          <a class="button button-dark" href="play/">PLAY IN YOUR BROWSER <span>↓</span></a>
           <a class="text-link" href="#about">HOW IT WORKS <span>↓</span></a>
         </div>
         <div class="hero-meta"><span>INCREMENTAL / SIMULATION</span><span>ONE VERY BUSY DOOR</span></div>
@@ -64,51 +64,16 @@
       <div class="ticker-track"><span>TURN THE DOOR</span><b>✳</b><span>LET THEM IN</span><b>✳</b><span>GROW THE BUSINESS</span><b>✳</b><span>TURN THE DOOR</span><b>✳</b><span>LET THEM IN</span><b>✳</b><span>GROW THE BUSINESS</span><b>✳</b></div>
     </section>
 
-    <section class="game-section section-pad" id="play">
-      <div class="section-kicker"><span>03 / PLAY THE LOOP</span><span>YOUR FIRST DOOR EMPIRE STARTS HERE</span></div>
-      <div class="game-heading"><div><p class="eyebrow"><span class="live-dot"></span> BROWSER GAME — NO DOWNLOAD</p><h2>Make the door<br><em>work for you.</em></h2></div><p>Click to spin, bring in visitors, earn credits and reinvest in a faster, bigger operation. Your progress is saved in this browser.</p></div>
-      <div class="game-board">
-        <div class="game-main">
-          <div class="game-topline"><span>LIVE OPERATIONS</span><span class="game-status"><i></i> RUNNING</span></div>
-          <div class="game-door-wrap">
-            <div class="game-orbit"></div>
-            <div class="game-door" id="game-door" aria-hidden="true"><span class="game-spoke"></span><span class="game-spoke"></span><span class="game-spoke"></span><span class="game-spoke"></span><b></b></div>
-            <span class="game-float" id="game-float" aria-live="polite">+1 VISITOR</span>
-          </div>
-          <div class="crank-ring" id="crank-ring" aria-hidden="true"><i></i><i></i><i></i><span>CRANK</span></div>
-          <button class="spin-button" id="spin-button" type="button">SPIN THE DOOR <span>↻</span></button>
-          <p class="game-hint" id="game-hint">DRAW CIRCLES AROUND THE DOOR · HOLD SPACE TO ASSIST</p>
-          <div class="drive-controls">
-            <label class="assist-toggle"><input type="checkbox" id="assist-toggle"><span class="toggle-track"></span><span>ROTATION ASSIST</span></label>
-            <div class="charge-block"><div class="charge-label"><span>GULP CHARGE</span><b id="gulp-value">0%</b></div><div class="charge-track"><i id="gulp-fill"></i></div></div>
-            <div class="charge-block"><div class="charge-label"><span>FLYWHEEL ENERGY</span><b id="flywheel-value">0%</b></div><div class="charge-track flywheel-track"><i id="flywheel-fill"></i></div></div>
-            <div class="drive-actions"><button class="boost-button" id="boost-button" type="button">SPEED BOOST <small>1.4× · 30 SEC</small></button><span class="combo-readout" id="combo-readout">FLING COMBO <b>×0</b></span></div>
-          </div>
-        </div>
-        <div class="game-side">
-          <div class="stats-grid">
-            <div class="stat"><small>CREDITS</small><strong id="cash-stat">0</strong><span>ready to reinvest</span></div>
-            <div class="stat"><small>VISITORS</small><strong id="visitor-stat">0</strong><span>welcomed inside</span></div>
-            <div class="stat"><small>DOOR SPINS</small><strong id="spin-stat">0</strong><span>and counting</span></div>
-            <div class="stat"><small>INCOME RATE</small><strong id="rate-stat">0<span>/s</span></strong><span>automatic visitors</span></div>
-          </div>
-          <div class="upgrade-title"><span>INVEST IN THE BUSINESS</span><span>UPGRADES</span></div>
-          <div class="upgrade-list">
-            <article class="upgrade-row"><div class="upgrade-icon">✳</div><div class="upgrade-info"><strong>Reinforced blades</strong><small id="blade-desc">More visitors per manual spin</small></div><button class="buy-button" id="buy-blades">BUY <b id="blade-cost">25</b></button></article>
-            <article class="upgrade-row"><div class="upgrade-icon">⚙</div><div class="upgrade-info"><strong>Automatic motor</strong><small id="motor-desc">Let the door spin by itself</small></div><button class="buy-button" id="buy-motor">BUY <b id="motor-cost">60</b></button></article>
-            <article class="upgrade-row"><div class="upgrade-icon">◎</div><div class="upgrade-info"><strong>Wider entrance</strong><small id="lobby-desc">More visitors per rotation</small></div><button class="buy-button" id="buy-lobby">BUY <b id="lobby-cost">80</b></button></article>
-          </div>
-          <div class="next-milestone"><div><span>NEXT MILESTONE</span><strong id="milestone-label">100 VISITORS</strong></div><div class="milestone-track"><i id="milestone-fill"></i></div></div>
-          <button class="reset-game" id="reset-game" type="button">RESET LOCAL SAVE</button>
-        </div>
-      </div>
+    <section class="play-launch section-pad" id="play">
+      <div class="section-kicker"><span>03 / STEP INSIDE</span><span>THE GAME HAS ITS OWN SPACE NOW</span></div>
+      <div class="launch-row"><div><p class="eyebrow"><span class="live-dot"></span> BROWSER GAME — NO DOWNLOAD</p><h2>Your door empire<br><em>is waiting.</em></h2></div><a class="button button-dark" href="play/">OPEN THE GAME <span>↗</span></a></div>
     </section>
 
     <section class="intro section-pad" id="about">
       <div class="section-kicker"><span>01 / THE LOOP</span><span>FROM LITTLE THINGS, BIG THINGS SPIN</span></div>
       <div class="intro-grid">
         <h2>It starts with<br>a <em>single turn.</em></h2>
-        <div class="intro-copy"><p class="big-copy">A door. A few visitors. A business plan that is mostly just “keep turning”.</p><p>Round & Round Inc. is a black-and-white incremental game about growing a tiny entrance into an operation on a truly enormous scale. Turn the door yourself or let the machinery take over. Every visitor helps fund the next improvement.</p><a class="under-link" href="#play">JUMP INTO THE GAME <span>↓</span></a></div>
+        <div class="intro-copy"><p class="big-copy">A door. A few visitors. A business plan that is mostly just “keep turning”.</p><p>Round & Round Inc. is a black-and-white incremental game about growing a tiny entrance into an operation on a truly enormous scale. Turn the door yourself or let the machinery take over. Every visitor helps fund the next improvement.</p><a class="under-link" href="play/">JUMP INTO THE GAME <span>↓</span></a></div>
       </div>
     </section>
 
@@ -127,7 +92,7 @@
     <section class="scale-section section-pad" id="progress">
       <div class="section-kicker"><span>04 / THINK BIGGER</span><span>THE NEXT STOP IS ALWAYS BIGGER</span></div>
       <div class="scale-layout">
-        <div><h2>From corner shop<br>to <em>city scale.</em></h2><p class="scale-copy">The door grows. The crowds grow. The business gets wonderfully, absurdly ambitious. Keep improving your setup and see just how far one revolving door can go.</p><a class="button button-light" href="#play">PLAY THE GAME <span>↓</span></a></div>
+        <div><h2>From corner shop<br>to <em>city scale.</em></h2><p class="scale-copy">The door grows. The crowds grow. The business gets wonderfully, absurdly ambitious. Keep improving your setup and see just how far one revolving door can go.</p><a class="button button-light" href="play/">PLAY THE GAME <span>↓</span></a></div>
         <div class="scale-diagram">
           <div class="scale-line"></div>
           <div class="scale-stop stop-one"><span class="stop-dot"></span><div><small>STAGE 01</small><strong>THE CORNER SHOP</strong><p>One door. First customers.</p></div><div class="tiny-door"></div></div>
@@ -141,8 +106,8 @@
       <div class="closing-mark"><span></span><span></span><span></span><span></span></div>
       <p class="eyebrow">YOUR NEXT GREAT BUSINESS IDEA</p>
       <h2>Don't stop<br><em>the rotation.</em></h2>
-      <a class="button button-dark" href="#play">PLAY AGAIN <span>↓</span></a>
-      <p class="closing-note">Play right here. Your progress saves in this browser.</p>
+      <a class="button button-dark" href="play/">PLAY AGAIN <span>↓</span></a>
+      <p class="closing-note">Open the game in its own full-screen browser page. Your progress saves in this browser.</p>
     </section>
   </main>
 
