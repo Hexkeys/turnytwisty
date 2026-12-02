@@ -1,88 +1,455 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#ffffff">
-  <meta name="description" content="An unofficial revolving-door incremental browser game inspired by Round and Round Inc.">
-  <title>Play — Turny Twisty</title>
-  <link rel="stylesheet" href="play.css">
-  <script src="game.js" defer></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Round and Round Inc. (unofficial fan game)</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#fff;color:#111;font-family:"Source Sans Pro","Helvetica Neue",Arial,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+  canvas{position:fixed;inset:0;width:100vw;height:100vh;touch-action:none;cursor:pointer}
+  #pause{position:fixed;top:14px;left:14px;width:26px;height:26px;border-radius:50%;border:1.5px solid #111;background:#fff;font-size:10px;font-weight:700;cursor:pointer;padding:0}
+  #hud{position:fixed;top:12px;right:20px;text-align:right;pointer-events:none}
+  #coins{font-size:24px;display:flex;align-items:center;justify-content:flex-end;gap:7px}
+  .ring{width:12px;height:12px;border:3px solid #111;border-radius:50%;display:inline-block}
+  #hud small{display:block;font-size:10px;color:#666;margin-top:3px}
+  #bar{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:6px;max-width:97vw;overflow-x:auto;background:#fff;border:1.5px solid #111;border-radius:10px;padding:9px 11px 5px;align-items:flex-start}
+  .u{display:flex;flex-direction:column;align-items:center;width:48px;font-size:10px}
+  .u button{position:relative;width:40px;height:40px;border-radius:50%;border:1.5px solid #111;background:#fff;color:#111;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .u button.on{background:#111;color:#fff}
+  .u button:focus-visible{outline:3px solid #06c;outline-offset:2px}
+  .u svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .u em{position:absolute;bottom:-3px;left:-3px;font-style:normal;font-size:8px;background:#fff;color:#111;border:1px solid #111;border-radius:50%;width:12px;height:12px;line-height:10px}
+  .u span{margin-top:6px;display:flex;align-items:center;gap:3px;white-space:nowrap}
+  .u span i{width:7px;height:7px;border:2px solid #111;border-radius:50%}
+  .u.big button{width:46px;height:46px}.pg{width:34px;height:4px;border:1px solid #111;margin-top:3px;border-radius:2px;overflow:hidden}.pg div{height:100%;background:#111;width:0}
+  #tip{position:fixed;display:none;width:210px;background:#fff;border:1.5px solid #111;border-radius:6px;padding:9px 11px;font-size:12px;line-height:1.35;pointer-events:none}
+  #tip b{display:block;font-size:13px;border-bottom:1px solid #111;padding-bottom:4px;margin-bottom:5px}
+  #hint{position:fixed;left:16px;bottom:14px;font-size:11px;color:#666;max-width:170px}
+  #note{position:fixed;right:12px;bottom:6px;font-size:9px;color:#999}
+  @media(max-width:620px){#hint,#note{display:none}.u{width:38px}.u button{width:34px;height:34px}#bar{gap:2px;padding:8px 6px 4px}}
+</style>
 </head>
-<body class="play-page">
-  <main class="game" id="game">
-    <button class="pause" id="pause" aria-label="Pause game" type="button">Ⅱ</button>
-    <header class="hud">
-      <div class="money"><span class="coin">●</span><strong id="cash">0</strong></div>
-      <div class="rate">♟ <span id="rate">0</span> / min</div>
-      <div class="run-total">Admitted this run <b id="visitors">0</b></div>
-      <div class="humanity"><span id="humanity">0.000000%</span> of humanity</div>
-    </header>
+<body>
+<canvas id="c" aria-label="Revolving door. Move the pointer in circles to spin."></canvas>
+<button id="pause" aria-label="Pause">II</button>
+<div id="hud">
+  <div id="coins"><i class="ring"></i><span id="funds">0</span></div>
+  <small id="rate">0 / min</small>
+  <small id="run">Admitted this run 0</small>
+  <small id="pct">0% of humanity</small>
+  <small id="fl" style="font-weight:700;color:#111;font-size:12px"></small>
+</div>
+<div id="hint">Move the mouse (or your finger) in counterclockwise circles around the door to spin it. Spin fast to fling people: every flung person ragdolls and multiplies the next fling reward. A fast, packed door sprays people out like a fan. Stop and people shove into whatever gap is open. Space also spins.</div>
+<div id="bar"></div>
+<div id="tip"></div>
+<div id="note">Unofficial fan game. Not affiliated with Murbong Studio.</div>
+<script>
+(()=>{
+const KEY='rnr-fan-save-v3',GOAL=8.2e9;
+const $=id=>document.getElementById(id);
+const cv=$('c'),ctx=cv.getContext('2d');
+const fresh=()=>({total:0,funds:0,run:0,peak:0,lv:[0,0,0,0,0,0,0,0,0,0,0],fran:0,unl:2});
+let S=fresh();
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.lv&&d.lv.length===11)S=Object.assign(fresh(),d)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const U=[
+ {n:'Announce',d:'Call more people to the door.',b:3,g:1.75,i:'<path d="M4 10v4h3l7 4V6l-7 4H4z"/><path d="M17 9a4 4 0 010 6"/>'},
+ {n:'Gear ratio',d:'Every push spins the door up faster.',b:5,g:2.1,i:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>'},
+ {n:'Motor',d:'The door keeps turning by itself.',b:25,g:2.3,i:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>'},
+ {n:'Top speed',d:'Raises the maximum rotation speed.',b:90,g:1.9,i:'<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>'},
+ {n:'Wider door',d:'Bigger compartments carry more people per turn.',b:80,g:2.2,i:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'},
+ {n:'More blades',d:'Adds a blade and a compartment. Max 2.',b:300,g:3,max:2,i:'<path d="M12 12V4M12 12h8M12 12v8M12 12H4"/>'},
+ {n:'Advertising',d:'Everyone who enters pays 50% more.',b:1200,g:2.5,i:'<rect x="3" y="7" width="18" height="10" rx="2"/><circle cx="12" cy="12" r="2.5"/>'},
+ {n:'Bus',d:'A bus arrives with a huge crowd. Each level: bigger and more frequent buses.',b:500,g:2.6,i:'<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M3 11h18M7 17v2M17 17v2"/>'},
+ {n:'Metro',d:'Subway trains arrive and crowds pour up the stairs. Each level: bigger and more often.',b:1500,g:2.6,i:'<rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M8 21l2-4M16 21l-2-4"/>'},
+ {n:'Airplane',d:'A plane flies over and parachutes in a massive crowd.',b:6000,g:3,i:'<path d="M2 14l20-6-7 12-3-5-4 1z"/>'},
+ {n:'Curved blades',d:'Bends the blades forward so they scoop people in at low speed. Fast spins still throw them out. Max 4.',b:2000,g:3,max:4,i:'<path d="M5 19c0-8 5-13 14-14"/>'}
+];
+const RE=U.length;const TH=[0,0,12,40,35,150,600,450,2500];
+const bar=$('bar'),tip=$('tip');
+U.forEach((u,i)=>{
+  const d=document.createElement('div');d.className='u'+(i===RE?' big':'');d.id='u'+i;
+  d.innerHTML='<button id="b'+i+'" aria-label="'+u.n+'"><em>'+(i+1)+'</em><svg viewBox="0 0 24 24">'+u.i+'</svg></button><span><i></i><b id="t'+i+'"></b></span><div class="pg"><div id="p'+i+'"></div></div>';
+  bar.appendChild(d);
+  d.onclick=()=>buy(i);
+  d.onmouseenter=()=>{const r=d.getBoundingClientRect();tip.style.display='block';tip.innerHTML='<b>'+u.n+(i<RE?' (Lv '+S.lv[i]+')':'')+'</b>'+u.d;tip.style.left=Math.max(6,Math.min(innerWidth-216,r.left+r.width/2-105))+'px';tip.style.top=(r.top-tip.offsetHeight-10)+'px'};
+  d.onmouseleave=()=>tip.style.display='none';
+});
+const cost=i=>Math.ceil(U[i].b*Math.pow(U[i].g||1,i<RE?S.lv[i]:0));
+const nb=()=>4+S.lv[5],Rr=()=>90+12*S.lv[4];
+const mult=()=>(1+0.5*S.lv[6])*(1+0.25*S.fran);
+const arrival=()=>(0.4+0.35*Math.pow(S.lv[0],1.2))*(1+0.12*S.lv[4]);
+const maxWait=()=>25+30*S.lv[0];
+const maxV=()=>0.9+0.45*S.lv[3],accel=()=>2+1.5*S.lv[1];
+const gain=()=>Math.max(1,Math.floor(Math.sqrt(S.run/100)));
+let flSum=0,metro=null,metT=0,plane=null,airT=0,combo=0,lastFl=0,pendF=0,pendFx=0,pendFy=0,bus=null,busT=0,lod=false,uid=0,ag=[],W,H,dpr,sc=1.4,ang=0,vel=0,hold=false,paused=false,time=0,saveT=0,spawnAcc=0,pops=[],pend=0,pendX=0,pendY=0,pendT=0,binT=0,binI=0;
+const bins=new Float32Array(60);
+function buy(i){
+  if(i<RE){
+    if(U[i].max!==undefined&&S.lv[i]>=U[i].max)return;
+    const c=cost(i);if(S.funds<c)return;
+    S.funds-=c;S.lv[i]++;if(i===7&&S.lv[7]===1)busT=99;if(i===8&&S.lv[8]===1)metT=99;if(i===9&&S.lv[9]===1)airT=99;
+  }
+}
+let pAng=null,inAcc=0;
+const toPlan=(mx,my)=>{const X=(mx-cx)/sc,Y=(my-cy)/(SQ*sc);return[X*CT+Y*ST,-X*ST+Y*CT]};
+addEventListener('pointermove',e=>{
+  const q=toPlan(e.clientX,e.clientY);
+  if(Math.hypot(q[0],q[1])<14){pAng=null;return}
+  const a=Math.atan2(q[1],q[0]);
+  if(pAng!==null){let d=a-pAng;d=Math.atan2(Math.sin(d),Math.cos(d));inAcc+=d*(1+.25*S.lv[1])}
+  pAng=a;
+});
+addEventListener('pointerup',()=>pAng=null);
+addEventListener('keydown',e=>{
+  if(e.code==='Space'){e.preventDefault();hold=true}
+  else if(e.key>='1'&&e.key<='9')buy(+e.key-1);else if(e.key==='0')buy(9);else if(e.key==='-')buy(10);
+  else if(e.key==='p')pause();
+});
+addEventListener('keyup',e=>{if(e.code==='Space')hold=false});
+function pause(){paused=!paused;$('pause').textContent=paused?'\u25B6':'II'}
+$('pause').onclick=pause;
+function resize(){dpr=devicePixelRatio||1;W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
+addEventListener('resize',resize);resize();
 
-    <section class="world" id="world" aria-label="Drag around the revolving door to spin it">
-      <svg class="scene" viewBox="0 0 1000 650" role="img" aria-label="An isometric revolving door on a long diagonal walkway">
-        <defs>
-          <linearGradient id="walkTop" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#fff"/><stop offset=".48" stop-color="#f7f7f7"/><stop offset=".54" stop-color="#d6d6d6"/><stop offset="1" stop-color="#fff"/>
-          </linearGradient>
-          <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#fff"/><stop offset=".48" stop-color="#e5e5e5"/><stop offset=".72" stop-color="#fff"/><stop offset="1" stop-color="#d8d8d8"/>
-          </linearGradient>
-          <linearGradient id="blade" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#111"/><stop offset=".72" stop-color="#303030"/><stop offset="1" stop-color="#080808"/>
-          </linearGradient>
-          <filter id="softShadow" x="-30%" y="-30%" width="160%" height="170%">
-            <feGaussianBlur stdDeviation="9"/>
-          </filter>
-        </defs>
-        <path d="M-120 78 L1050 485 L1050 535 L-120 128Z" fill="#000" opacity=".12" filter="url(#softShadow)"/>
-        <path d="M-100 48 L1100 468 L1100 514 L-100 94Z" fill="url(#walkTop)" stroke="#333" stroke-width="2"/>
-        <path d="M-100 94 L1100 514" stroke="#777" stroke-width="1"/>
-        <path d="M-100 48 L1100 468" stroke="#777" stroke-width="1"/>
-        <path d="M-100 56 L1100 476" stroke="#fff" stroke-width="5" opacity=".8"/>
-        <ellipse cx="510" cy="315" rx="180" ry="119" fill="none" stroke="#222" stroke-width="1.5" stroke-dasharray="5 7" transform="rotate(-22 510 315)"/>
-        <ellipse cx="510" cy="323" rx="149" ry="112" fill="#000" opacity=".13" filter="url(#softShadow)"/>
-        <g transform="translate(-10 15)">
-        <!-- Curved outer door wings -->
-        <path d="M385 220 C357 252 354 300 371 342 C385 376 410 397 448 411 C427 386 414 358 411 326 C406 286 419 250 443 223 C420 218 401 218 385 220Z" fill="url(#glass)" stroke="#444" stroke-width="2"/>
-        <path d="M569 210 C610 234 635 269 637 309 C639 348 618 382 582 405 C599 374 607 344 602 312 C598 278 579 248 548 231 C555 222 562 215 569 210Z" fill="url(#glass)" stroke="#444" stroke-width="2"/>
-        <path d="M385 220 C410 203 439 196 465 200 L463 219 C432 221 413 236 399 257Z" fill="#d9d9d9" stroke="#555"/>
-        <path d="M569 210 C594 224 614 244 625 270 L605 280 C593 255 576 239 548 231Z" fill="#eee" stroke="#555"/>
-        <!-- Visitors are drawn under the moving blades so the mechanism visibly occludes them -->
-        <g id="visitors-layer"></g>
-        <!-- Door rotor: only this group rotates -->
-        <g id="rotor" transform="translate(510 310)">
-          <path d="M0 0 C38 -7 91 -32 111 -73 C119 -89 130 -89 137 -76 C145 -59 127 -24 101 -4 C72 18 34 24 0 17Z" fill="url(#blade)" stroke="#080808" stroke-width="2"/>
-          <path d="M0 0 C7 38 32 88 73 108 C89 116 88 128 74 135 C57 143 22 124 3 98 C-18 69 -23 34 -17 0Z" fill="url(#blade)" stroke="#080808" stroke-width="2"/>
-          <path d="M0 0 C-38 7 -91 32 -111 73 C-119 89 -130 89 -137 76 C-145 59 -127 24 -101 4 C-72 -18 -34 -24 0 -17Z" fill="url(#blade)" stroke="#080808" stroke-width="2"/>
-          <path d="M0 0 C-7 -38 -32 -88 -73 -108 C-89 -116 -88 -128 -74 -135 C-57 -143 -22 -124 -3 -98 C18 -69 23 -34 17 0Z" fill="url(#blade)" stroke="#080808" stroke-width="2"/>
-          <circle r="38" fill="#f7f7f7" stroke="#171717" stroke-width="4"/>
-          <circle r="30" fill="none" stroke="#666" stroke-width="2"/>
-          <g stroke="#333" stroke-width="5">
-            <path d="M0 -29V29 M-29 0H29 M-21 -21L21 21 M21 -21L-21 21"/>
-          </g>
-          <circle r="9" fill="#fff" stroke="#111" stroke-width="3"/>
-        </g>
-        </g>
-      </svg>
-      <div class="crank-guide" id="crank-guide">↻</div>
-      <div class="float" id="float" aria-live="polite"></div>
-    </section>
+const T=0.63,CT=Math.cos(T),ST=Math.sin(T),SQ=0.55,BH=42,WH=40;
+let cx=0,cy=0;
+const P=(x,y,z)=>[cx+(x*CT-y*ST)*sc,cy+(x*ST+y*CT)*SQ*sc-(z||0)*sc];
+const dep=(x,y)=>x*ST+y*CT;
+const TP=Math.PI*1.5+.02,TAU=Math.PI*2;
+const PL=130,PHP=-T,SO=Math.PI/2-.45-PHP,GI=SO+.95,UX=-ST,UY=-CT;
+const wallR=(phi,R)=>{const q=(((phi-PHP)%TAU)+TAU)%TAU;return q<SO?R+4+(R*.6-4)*(1-q/SO):R};
+const exited=(a,R)=>{const bx=a.x-R*CT,by=a.y+R*ST;return a.ent&&bx*UX+by*UY>PL-10&&bx*CT-by*ST>0};
+function poly(pts){ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]))}
 
-    <nav class="upgrade-bar" aria-label="Game upgrades">
-      <button class="upgrade" id="spin" type="button"><span class="glyph">↻</span><small>FREE</small><b>SPIN</b></button>
-      <button class="upgrade" id="blades" type="button"><span class="glyph">◒</span><small id="blades-cost">25</small><b>BLADES</b></button>
-      <button class="upgrade" id="motor" type="button"><span class="glyph">⚙</span><small id="motor-cost">60</small><b>MOTOR</b></button>
-      <button class="upgrade" id="entrance" type="button"><span class="glyph">◎</span><small id="entrance-cost">80</small><b>ENTRANCE</b></button>
-      <button class="upgrade" id="boost" type="button"><span class="glyph">ϟ</span><small>100</small><b>BOOST</b></button>
-      <button class="upgrade assist" id="assist" type="button" aria-pressed="false"><span class="glyph">⟳</span><small>SPACE</small><b>ASSIST</b></button>
-    </nav>
-    <div class="tip" id="tip">DRAG A CIRCLE AROUND THE DOOR TO SPIN</div>
-    <footer class="credit">
-      <a href="../">TURNY TWISTY</a>
-      <span>Unofficial fan-inspired project. Inspired by <i>Round and Round Inc.</i> by its original creators; not affiliated with or endorsed by them. Original code and artwork.</span>
-    </footer>
-    <div class="paused-cover" id="paused-cover" hidden>PAUSED <button id="resume" type="button">RESUME</button></div>
-  </main>
+function mk(x,y,vx,vy,z){return{id:++uid,x,y,z:z||0,vx,vy,sp:120+Math.random()*70,am:0,ph:Math.random()*6,hx:0,hy:-1,paid:false}}
+const metX=()=>230,metY=()=>Rr()+110;
+function pay(a){
+  const m=mult();S.funds+=m;S.total++;S.run++;bins[binI]++;pend+=m;pendX=a.x;pendY=a.y;
+  if(S.funds>S.peak)S.peak=S.funds;
+}
+function step(dt){
+  const nk=nb(),sw=Math.PI*2/nk,R=Rr(),mv=maxV();
+  const base=Math.min(mv,0.3*S.lv[2]);
+  const drive=inAcc/dt;inAcc=0;
+  if(Math.abs(drive)>.05){const t=Math.max(-mv,Math.min(mv,drive));vel+=(t-vel)*Math.min(1,dt*14)}
+  else if(hold)vel=Math.max(-mv,vel-accel()*dt);
+  else{const sg=Math.sign(vel)||-1;vel=sg*Math.max(base,Math.abs(vel)-4*dt)}
+  ang+=vel*dt;
+  if(S.lv[7]>0){
+    if(!bus){busT+=dt;if(busT>=Math.max(10,30-4*S.lv[7])){busT=0;bus={x:-900,y:R+130,ph:0,left:Math.floor(150*Math.pow(1.8,S.lv[7]-1)),acc:0}}}
+    else if(bus.ph===0){bus.x+=300*dt;if(bus.x>=-170){bus.x=-170;bus.ph=1}}
+    else if(bus.ph===1){
+      bus.acc+=Math.min(bus.left,90*dt*(1+S.lv[7]*.4));
+      while(bus.acc>=1&&bus.left>0){bus.acc--;bus.left--;ag.push({id:++uid,x:bus.x-30+Math.random()*60,y:bus.y+14+Math.random()*6,vx:(Math.random()-.5)*40,vy:20+Math.random()*30,sp:120+Math.random()*70,am:0,ph:Math.random()*6,hx:0,hy:-1,paid:false})}
+      if(bus.left<=0)bus.ph=2;
+    }else{bus.x+=300*dt;if(bus.x>1300)bus=null}
+  }
+  if(combo>0&&time-lastFl>2.5){combo=0;flSum=0}
+  if(S.lv[8]>0){
+    const L=S.lv[8];
+    if(!metro){metT+=dt;if(metT>=Math.max(8,24-3*L)){metT=0;metro={left:Math.floor(120*Math.pow(1.7,L-1)),acc:0,t:0}}}
+    else{
+      metro.t+=dt;
+      if(metro.t>1){
+        metro.acc+=Math.min(metro.left,70*dt*(1+L*.4));
+        while(metro.acc>=1&&metro.left>0){metro.acc--;metro.left--;ag.push(mk(metX()-26+Math.random()*52,metY()-16+Math.random()*32,(Math.random()-.5)*30,-10-Math.random()*20))}
+        if(metro.left<=0)metro=null;
+      }
+    }
+  }
+  if(S.lv[9]>0){
+    const L=S.lv[9];
+    if(!plane){airT+=dt;if(airT>=Math.max(20,50-6*L)){airT=0;const n=Math.floor(300*Math.pow(2,L-1));plane={x:-1600,y:R+90,left:n,n0:n,acc:0}}}
+    else{
+      plane.x+=420*dt;
+      if(plane.x>-300&&plane.x<300){
+        plane.acc+=plane.n0/1.4*dt;
+        while(plane.acc>=1&&plane.left>0){plane.acc--;plane.left--;ag.push(mk(plane.x+(Math.random()-.5)*30,plane.y+(Math.random()-.5)*160,(Math.random()-.5)*14,-20-Math.random()*10,240))}
+      }
+      if(plane.x>1700)plane=null;
+    }
+  }
+  let wait=0;
+  for(const a of ag)if(!a.paid&&a.y>0&&a.x*a.x+a.y*a.y>R*R)wait++;
+  spawnAcc+=arrival()*dt;
+  while(spawnAcc>=1){
+    spawnAcc--;
+    if(wait<maxWait()){const q=toPlan(-20+Math.random()*W*.8,H+30);ag.push({id:++uid,x:q[0],y:Math.max(R+60,q[1]),vx:0,vy:0,sp:120+Math.random()*70,am:0,ph:Math.random()*6,hx:0,hy:-1,paid:false});wait++}
+  }
+  const SUB=Math.abs(vel)>2?4:2,h=dt/SUB,D=9;
+  for(let sb=0;sb<SUB;sb++){
+    const grid=new Map();
+    for(const a of ag)if(!a.paid&&!(a.z>0)&&!(a.hh>40)){a.pr=0;const k=(((a.x+3000)/10)|0)*1024+(((a.y+3000)/10)|0);let c=grid.get(k);if(!c)grid.set(k,c=[]);c.push(a)}
+    for(const a of ag){
+      if(a.vh||a.hh){a.vh-=520*h;a.hh+=a.vh*h;if(a.hh<=0){a.hh=0;a.vh=a.vh<-120?-a.vh*.3:0;a.vx*=.7;a.vy*=.7}}
+      if(a.paid){a.x+=a.vx*h;a.y+=a.vy*h;continue}
+      if(a.z>0){a.z-=55*h;a.x+=a.vx*h;a.y+=a.vy*h;continue}
+      if(a.hh>40){
+        a.x+=a.vx*h;a.y+=a.vy*h;a.vx*=1-h*.15;a.vy*=1-h*.15;
+        if(exited(a,R)){a.paid=true;pay(a)}
+        continue;
+      }
+      let rho=Math.hypot(a.x,a.y)||1;
+      // zombie hunger: head for the door, then straight through to the far side
+      let tx=0,ty=R*.3;
+      if(a.ent){tx=R*1.3*CT+UX*(PL+40);ty=-R*1.3*ST+UY*(PL+40)}
+      const dx=tx-a.x,dy=ty-a.y,d=Math.hypot(dx,dy)||1;
+      const k5=Math.min(1,h*9/(a.ent&&rho<R+2?1+vel*vel*.8:1)),spd2=a.sp*(a.ent?1:1+Math.min(.8,Math.abs(vel)*.12));
+      if(a.rg>0){const dm=1-Math.min(1,h*1.2);a.vx*=dm;a.vy*=dm}else{a.vx+=(dx/d*spd2-a.vx)*k5;a.vy+=(dy/d*spd2-a.vy)*k5}
+      if(a.ent&&rho>R-8){
+        const kf=Math.min(1,h*6),pq1=(((Math.atan2(a.y,a.x)-PHP)%TAU)+TAU)%TAU;
+        if(pq1<SO){const fs=Math.max(140,Math.min(420,Math.abs(vel)*rho*.75));a.vx+=(a.y/rho*fs-a.vx)*kf;a.vy+=(-a.x/rho*fs-a.vy)*kf}
+        else if(Math.abs(vel)>.3){const fs=Math.min(420,vel*rho*.75);a.vx+=(-a.y/rho*fs-a.vx)*kf;a.vy+=(a.x/rho*fs-a.vy)*kf}
+      }
+      {const bx=a.x-R*CT,by=a.y+R*ST,s3=bx*UX+by*UY,d3=bx*CT-by*ST,Wd2=R*.6;
+       if(a.ent&&s3>0&&d3>0&&d3<Wd2){const kb=Math.min(1,h*8);a.vx+=(UX*320-a.vx)*kb;a.vy+=(UY*320-a.vy)*kb;a.vx+=CT*(Wd2/2-d3)*3*h;a.vy-=ST*(Wd2/2-d3)*3*h}}
+      if(a.ent&&Math.abs(vel)>1&&rho<R+2){
+        const cf=vel*vel*rho*6*Math.max(.5,1-.1*S.lv[10]);a.vx+=a.x/rho*cf*h;a.vy+=a.y/rho*cf*h;
+        if(rho>R-14&&!(a.rg>0)&&Math.hypot(a.vx,a.vy)>200&&time-(a.flT||-9)>1){
+          a.flT=time;a.rg=1.6+Math.random();a.rs=(Math.random()-.5)*26;a.vh=80+Math.random()*60;a.hh=.1;
+          combo=Math.min(120,combo+1);lastFl=time;const bn=mult()*Math.pow(1.06,combo);S.funds+=bn;flSum+=bn;if(S.funds>S.peak)S.peak=S.funds;
+        }
+      }
+      // shoving between bodies
+      const ix=((a.x+3000)/10)|0,iy=((a.y+3000)/10)|0;
+      for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){
+        const c=grid.get((ix+i)*1024+iy+j);if(!c)continue;
+        for(const b of c){
+          if(b.id<=a.id)continue;
+          const ex=b.x-a.x,ey=b.y-a.y,dd=ex*ex+ey*ey;
+          if(dd<D*D&&dd>.0001){
+            const q=Math.sqrt(dd),nx=ex/q,ny=ey/q,pu=(D-q)*.3;a.pr++;b.pr++;
+            a.x-=nx*pu;a.y-=ny*pu;b.x+=nx*pu;b.y+=ny*pu;
+            const rv=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;
+            if(rv<0){const j2=rv*.45;a.vx+=nx*j2;a.vy+=ny*j2;b.vx-=nx*j2;b.vy-=ny*j2}
+          }
+        }
+      }
+      rho=Math.hypot(a.x,a.y)||1;
+      if(rho<R+6){
+        const phi=Math.atan2(a.y,a.x),kp=-(.45+.5*S.lv[10]);
+        // spinning blades hit people and fling them
+        for(let i=0;i<nk;i++){
+          const th0=ang+i*sw+kp*Math.min(1,Math.max(0,(rho-10)/(R-10))),l=Math.atan2(Math.sin(phi-th0),Math.cos(phi-th0))*rho,tk=7+Math.min(6,Math.abs(vel)*rho*.02);
+          if(rho>14&&rho<(a.ent?R+1:R-8)&&Math.abs(l)<tk){
+            const sg=l>=0?1:-1,dl=tk*sg-l,tx=-Math.sin(phi),ty=Math.cos(phi),ux=Math.cos(phi),uy=Math.sin(phi),sl=rho*kp/(R-10),nn=Math.sqrt(1+sl*sl),nx=(tx-sl*ux)/nn,ny=(ty-sl*uy)/nn;
+            const cp=Math.abs(vel)*rho>150?3:7,dc=Math.max(-cp,Math.min(cp,dl));a.x+=nx*dc/nn;a.y+=ny*dc/nn;
+            const bvp=vel*rho/nn*sg,vp=(a.vx*nx+a.vy*ny)*sg,bf=a.ent?1:.8;
+            if(bvp>0&&vp<bvp*bf){
+              const dv=bvp*bf-vp;a.vx+=nx*sg*dv;a.vy+=ny*sg*dv;
+              if(a.ent&&bvp>160*(1+.2*S.lv[10])&&time-(a.flT||-9)>1){a.flT=time;a.rg=1.8+Math.random()*1.4;a.rs=(Math.random()-.5)*26;a.vh=80+Math.random()*60;a.hh=.1;combo=Math.min(120,combo+1);lastFl=time;const bn=mult()*Math.pow(1.06,combo);S.funds+=bn;flSum+=bn;pendF+=bn;pendFx=a.x;pendFy=a.y;if(S.funds>S.peak)S.peak=S.funds}
+              if(a.ent&&bvp>170){const ux=a.x/rho,uy=a.y/rho,k=bvp*.35*(1+Math.min(3,(a.pr||0)*.35))*Math.max(.4,1-.15*S.lv[10]);a.vx+=ux*k+(Math.random()-.5)*30;a.vy+=uy*k+(Math.random()-.5)*30}
+            }
+          }
+        }
+        if(rho<21){a.x+=a.x/rho*(21-rho);a.y+=a.y/rho*(21-rho);const rn=(a.vx*a.x+a.vy*a.y)/rho;if(rn<0){a.vx-=a.x/rho*rn;a.vy-=a.y/rho*rn}}
+      }
+      // ring wall (front half, except the gate)
+      if(rho<R-6)a.ent=true;
+      const pq=(((Math.atan2(a.y,a.x)-PHP)%TAU)+TAU)%TAU,Wd=R*.6;
+      let wr=R,chk=true;
+      if(pq<SO)wr=R+4+(Wd-4)*(1-pq/SO);else if(pq<GI)chk=a.ent;
+      if(chk&&Math.abs(rho-wr)<8){
+        const sg=rho>wr?1:-1,pen=8-Math.abs(rho-wr),ux=a.x/rho,uy=a.y/rho;
+        a.x+=ux*sg*pen;a.y+=uy*sg*pen;
+        const nv=a.vx*ux+a.vy*uy;if(nv*sg<0){a.vx-=ux*nv;a.vy-=uy*nv}
+      }
+      {const bx=a.x-R*CT,by=a.y+R*ST,s3=bx*UX+by*UY,d3=bx*CT-by*ST;
+       if(s3>-4&&s3<PL+12){
+         for(const wd of [0,Wd]){
+           if(wd===0&&s3<0)continue;
+           const e=d3-wd;
+           if(Math.abs(e)<8){const sg=e>=0?1:-1,k=sg*8-e;a.x+=CT*k;a.y-=ST*k;const vn=a.vx*CT-a.vy*ST;if(vn*sg<0){a.vx-=CT*vn;a.vy+=ST*vn}}
+         }
+       }}
+      // long wall either side of the door
+      if((a.x>0?a.x>wallR(0,R)-4:-a.x>wallR(Math.PI,R)-4)&&Math.abs(a.y)<8.5){const sg=a.y>=0?1:-1;a.y=sg*8.5;if(a.vy*sg<0)a.vy=0}
+      const sp2=Math.hypot(a.vx,a.vy);if(sp2>420){a.vx*=420/sp2;a.vy*=420/sp2}
+      a.x+=a.vx*h;a.y+=a.vy*h;
+      if(exited(a,R)){a.paid=true;pay(a);a.vx=UX*70+(Math.random()-.5)*25;a.vy=UY*70+(Math.random()-.5)*25}
+    }
+  }
+  for(const a of ag){
+    const spd=Math.hypot(a.vx,a.vy);
+    if(spd>4){a.hx=a.vx;a.hy=a.vy}
+    if(a.rg>0){a.rg-=dt;a.rot=(a.rot||0)+a.rs*dt;a.am+=(1.6-a.am)*Math.min(1,dt*10);a.ph+=dt*16;if(a.rg<=0)a.rot=Math.atan2(Math.sin(a.rot),Math.cos(a.rot))}
+    else{if(a.rot)a.rot*=Math.max(0,1-dt*8);if(Math.abs(a.rot||0)<.02)a.rot=0;a.am+=((spd>8?Math.min(1,spd/60):0)-a.am)*Math.min(1,dt*8);a.ph+=spd*dt*.09}
+  }
+  ag=ag.filter(a=>!(a.paid&&a.y<-650));
+  pendT+=dt;if(pendT>.5){pendT=0;if(pend>0&&pops.length<4){pops.push({x:pendX,y:pendY,v:pend,t:0});}pend=0;pendF=0}
+  for(const p of pops)p.t+=dt;pops=pops.filter(p=>p.t<1.2);
+  binT+=dt;if(binT>=1){binT-=1;binI=(binI+1)%60;bins[binI]=0}
+  
+}
+function person(a){
+  const p=P(a.x,a.y,(a.z||0)+(a.hh||0)),g=P(a.x,a.y,0),s=sc*.95,am=a.am||0,ph=a.ph||0;
+  if(lod){ctx.fillStyle='#111';ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.beginPath();ctx.arc(p[0],p[1]-5*s,Math.max(2.2,3.8*s),0,7);ctx.fill();ctx.stroke();return}
+  const rd=a.rg>0||a.rot;
+  if(rd){const cy0=p[1]-8*s;ctx.save();ctx.translate(p[0],cy0);ctx.rotate(a.rot||0);ctx.translate(-p[0],-cy0)}
+  let sx=(a.hx||0)*CT-(a.hy||-1)*ST,sy=((a.hx||0)*ST+(a.hy||-1)*CT)*SQ;const m=Math.hypot(sx,sy)||1;sx/=m;sy/=m;
+  const w=Math.sin(ph)*am,bob=Math.abs(Math.sin(ph))*1.4*s*am,x=p[0],hip=p[1]-6.5*s-bob;
+  ctx.fillStyle='rgba(0,0,0,.14)';ctx.beginPath();ctx.ellipse(x+3*s,g[1]+.5*s,5*s,2.2*s,0,0,7);ctx.fill();
+  const vv=Math.hypot(a.vx,a.vy);
+  if(vv>110&&!(a.z>0)){const tx=a.vx*CT-a.vy*ST,ty=(a.vx*ST+a.vy*CT)*SQ,tl=Math.hypot(tx,ty)||1,ln=vv*.1*s;ctx.strokeStyle='rgba(0,0,0,.25)';ctx.lineWidth=2*s;ctx.beginPath();ctx.moveTo(x,p[1]-7*s);ctx.lineTo(x-tx/tl*ln,p[1]-7*s-ty/tl*ln);ctx.stroke()}
+  ctx.lineCap='round';ctx.strokeStyle='#111';ctx.lineWidth=2.6*s;
+  if(!lod)for(const k of [w,-w]){ctx.beginPath();ctx.moveTo(x+(k>0?-.9:.9)*s,hip);ctx.lineTo(x+sx*k*5*s,p[1]+sy*k*3*s-Math.max(0,k)*2*s);ctx.stroke()}
+  ctx.fillStyle='#111';ctx.strokeStyle='#fff';ctx.lineWidth=.8;
+  const t=hip-5.5*s;
+  ctx.beginPath();ctx.moveTo(x-3.2*s,hip+1*s);ctx.lineTo(x-3.5*s,t);ctx.quadraticCurveTo(x,t-3.5*s,x+3.5*s,t);ctx.lineTo(x+3.2*s,hip+1*s);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle='#444';ctx.beginPath();ctx.ellipse(x-1.4*s,t+2.2*s,1*s,2.6*s,0,0,7);ctx.fill();
+  ctx.strokeStyle='#111';ctx.lineWidth=2*s;
+  if(!lod)for(const k of [-w,w]){ctx.beginPath();ctx.moveTo(x+(k>0?3.6:-3.6)*s,t+1*s);ctx.lineTo(x+(k>0?3.6:-3.6)*s+sx*k*4*s,t+5*s+sy*k*2*s);ctx.stroke()}
+  ctx.lineCap='butt';
+  ctx.fillStyle='#111';ctx.strokeStyle='#fff';ctx.lineWidth=.8;
+  ctx.beginPath();ctx.arc(x,t-3.6*s,3.4*s,0,7);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#5a5a5a';ctx.beginPath();ctx.arc(x-1.1*s,t-4.7*s,1.1*s,0,7);ctx.fill();
+  if(a.z>0){const cy2=t-24*s;ctx.fillStyle='#fff';ctx.strokeStyle='#111';ctx.lineWidth=1;ctx.beginPath();ctx.arc(x,cy2,12*s,Math.PI,0);ctx.closePath();ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(x-12*s,cy2);ctx.lineTo(x,t-7*s);ctx.lineTo(x+12*s,cy2);ctx.stroke()}
+  if(rd)ctx.restore();
+}
+function busDraw(){
+  const x0=bus.x-38,x1=bus.x+38,y0=bus.y-13,y1=bus.y+13,Z=24,f=P;
+  ctx.lineWidth=1.2;ctx.strokeStyle='#111';
+  ctx.fillStyle='#e8e8e8';poly([f(x0,y1,0),f(x1,y1,0),f(x1,y1,Z),f(x0,y1,Z)]);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle='#111';poly([f(x0+4,y1,10),f(x1-4,y1,10),f(x1-4,y1,19),f(x0+4,y1,19)]);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#fff';ctx.lineWidth=1.5;
+  for(let i=1;i<6;i++){const x=x0+4+(x1-x0-8)*i/6;poly([f(x,y1,10),f(x,y1,19)]);ctx.stroke()}
+  ctx.strokeStyle='#111';ctx.lineWidth=1.2;
+  ctx.fillStyle='#cdcdcd';poly([f(x1,y0,0),f(x1,y1,0),f(x1,y1,Z),f(x1,y0,Z)]);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle='#111';poly([f(x1,y0+3,10),f(x1,y1-3,10),f(x1,y1-3,19),f(x1,y0+3,19)]);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#fff';poly([f(x0,y0,Z),f(x1,y0,Z),f(x1,y1,Z),f(x0,y1,Z)]);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle='#111';
+  for(const wx of [x0+12,x1-12]){const w=f(wx,y1+.5,3);ctx.beginPath();ctx.ellipse(w[0],w[1],4*sc,4*sc,0,0,7);ctx.fill()}
+}
+function metroDraw(){
+  const mx=metX(),my=metY(),w=30,h=20;
+  ctx.fillStyle='#2b2b2b';ctx.strokeStyle='#111';ctx.lineWidth=1.2;
+  poly([P(mx-w,my-h,0),P(mx+w,my-h,0),P(mx+w,my+h,0),P(mx-w,my+h,0)]);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.strokeStyle='#777';for(let i=1;i<7;i++){const x=mx-w+2*w*i/7;poly([P(x,my-h,0),P(x,my+h,0)]);ctx.stroke()}
+  ctx.fillStyle='#fff';ctx.strokeStyle='#111';
+  for(const d of [-h,h]){poly([P(mx-w,my+d,0),P(mx+w,my+d,0),P(mx+w,my+d,7),P(mx-w,my+d,7)]);ctx.closePath();ctx.fill();ctx.stroke()}
+  if(metro&&metro.t<1){ctx.strokeStyle='rgba(0,0,0,'+(.7*Math.abs(Math.sin(metro.t*18)))+')';ctx.lineWidth=4*sc;poly([P(mx-w-4,my-h-4,0),P(mx+w+4,my-h-4,0),P(mx+w+4,my+h+4,0),P(mx-w-4,my+h+4,0)]);ctx.closePath();ctx.stroke()}
+  const b=P(mx-w-6,my-h,0),t=P(mx-w-6,my-h,36);
+  ctx.strokeStyle='#111';ctx.lineWidth=2;poly([b,t]);ctx.stroke();
+  ctx.fillStyle='#111';ctx.beginPath();ctx.arc(t[0],t[1],8*sc,0,7);ctx.fill();
+  ctx.fillStyle='#fff';ctx.font='700 '+Math.round(10*sc)+'px Arial,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('M',t[0],t[1]+.5);
+}
+function planeDraw(){
+  const px=plane.x,py=plane.y,z=240,sh=P(px,py,0);
+  ctx.fillStyle='rgba(0,0,0,.12)';ctx.beginPath();ctx.ellipse(sh[0],sh[1],60*sc,12*sc,.5,0,7);ctx.fill();
+  ctx.fillStyle='#fff';ctx.strokeStyle='#111';ctx.lineWidth=1.3;
+  poly([P(px+10,py,z),P(px-14,py+46,z),P(px-24,py+46,z),P(px-16,py,z),P(px-24,py-46,z),P(px-14,py-46,z)]);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.lineCap='round';
+  poly([P(px-55,py,z),P(px+55,py,z)]);ctx.strokeStyle='#111';ctx.lineWidth=11*sc;ctx.stroke();
+  ctx.strokeStyle='#fff';ctx.lineWidth=8*sc;ctx.stroke();ctx.lineCap='butt';
+  ctx.fillStyle='#111';poly([P(px-48,py,z),P(px-62,py,z+18),P(px-56,py,z)]);ctx.closePath();ctx.fill();
+}
+function slab(x0,x1,yc,h){
+  yc=yc||0;h=h||10;
+  const t=[P(x0,yc-4,h),P(x1,yc-4,h),P(x1,yc+4,h),P(x0,yc+4,h)];
+  ctx.fillStyle='#fff';ctx.strokeStyle='#111';ctx.lineWidth=1;poly(t);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle='#d6d6d6';poly([t[3],t[2],P(x1,yc+4,0),P(x0,yc+4,0)]);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.strokeStyle='#aaa';poly([P(x0,yc,h),P(x1,yc,h)]);ctx.stroke();
+}
+function wallSeg(ax,ay,bx,by,h){
+  const dx=bx-ax,dy=by-ay,l=Math.hypot(dx,dy),nx=-dy/l*4,ny=dx/l*4;
+  ctx.fillStyle='#fff';ctx.strokeStyle='#111';ctx.lineWidth=1.2;
+  poly([P(ax-nx,ay-ny,h),P(bx-nx,by-ny,h),P(bx+nx,by+ny,h),P(ax+nx,ay+ny,h)]);ctx.closePath();ctx.fill();ctx.stroke();
+  const g=(nx*ST+ny*CT)>=0?1:-1,e0=[ax+g*nx,ay+g*ny],e1=[bx+g*nx,by+g*ny];
+  ctx.fillStyle='#d6d6d6';poly([P(e0[0],e0[1],h),P(e1[0],e1[1],h),P(e1[0],e1[1],0),P(e0[0],e0[1],0)]);ctx.closePath();ctx.fill();ctx.stroke();
+}
+function pipeDraw(R){
+  const Wd=R*.6;
+  for(const wd of [0,Wd])wallSeg((R+wd)*CT,-(R+wd)*ST,(R+wd)*CT+UX*PL,-(R+wd)*ST+UY*PL,WH);
+  ctx.fillStyle='#c8c8c8';
+  for(let k=0;k<3;k++){const s=35+k*32,cxp=(R+Wd/2)*CT+UX*s,cyp=-(R+Wd/2)*ST+UY*s;
+    poly([P(cxp+UX*9,cyp+UY*9,0),P(cxp+CT*7,cyp-ST*7,0),P(cxp-CT*7,cyp+ST*7,0)]);ctx.closePath();ctx.fill()}
+}
+function draw(){
+  const R=Rr(),nk=nb(),sw=Math.PI*2/nk;
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+  const ts=Math.min(W/700,H/420)*1.15*Math.pow(95/(R*1.1),.8)/Math.pow(1+ag.length/500,.4);sc+=(Math.max(.5,ts)-sc)*.03;cx=W/2;cy=H*.4;
+  slab(-2600,-R);slab(wallR(0,R),2600);
+  pipeDraw(R);
+  ctx.strokeStyle='#e0e0e0';ctx.lineWidth=1;
+  for(const k of [.3,.55,.8]){ctx.beginPath();for(let a=0;a<=6.4;a+=.1){const p=P(Math.cos(a)*R*k,Math.sin(a)*R*k,0);a?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])}ctx.stroke()}
+  ctx.setLineDash([3*sc,6*sc]);ctx.strokeStyle='#999';ctx.beginPath();
+  for(let a=Math.PI/2-.45;a<=Math.PI/2+.5;a+=.05){const p=P(Math.cos(a)*(wallR(a,R)+2),Math.sin(a)*(wallR(a,R)+2),WH);a>Math.PI/2-.44?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])}
+  ctx.stroke();ctx.setLineDash([]);
+  if(S.lv[8]>0)metroDraw();
+  const L=[];
+  for(const a of ag)L.push({d:dep(a.x,a.y)+(a.z>0?5000:(a.hh>40?4000:0)),t:0,a});
+  for(let i=0;i<nk;i++){
+    const a=ang+i*sw,kp=-(.45+.5*S.lv[10]),n=6,len=(R-10)/n;
+    for(let j=0;j<n;j++){const r0=10+j*len,r1=r0+len,m=(r0+r1)/2,g0=a+kp*(r0-10)/(R-10),g1=a+kp*(r1-10)/(R-10),gm=(g0+g1)/2;L.push({d:dep(Math.cos(gm)*m,Math.sin(gm)*m),t:1,g0,g1,r0,r1})}
+  }
+  L.push({d:.1,t:2});
+  if(bus)L.push({d:dep(bus.x,bus.y)+1,t:4});
+  lod=ag.length>500||sc<.5;
+  for(const [s,e] of [[PHP+GI,PHP+TAU],[PHP,PHP+SO]])
+    for(let f=s;f<e;f+=.12){const f1=Math.min(e,f+.12),m=(f+f1)/2;const wm=wallR(m,R);L.push({d:dep(Math.cos(m)*wm,Math.sin(m)*wm)+3,t:3,f,f1,m})}
+  L.sort((p,q)=>p.d-q.d);
+  for(const o of L){
+    if(o.t===0)person(o.a);
+    else if(o.t===1){
+      const c0=Math.cos(o.g0),s0=Math.sin(o.g0),c1=Math.cos(o.g1),s1=Math.sin(o.g1),A=P(c0*o.r0,s0*o.r0,0),B=P(c1*o.r1,s1*o.r1,0),C=P(c1*o.r1,s1*o.r1,BH),D=P(c0*o.r0,s0*o.r0,BH);
+      ctx.fillStyle='#111';ctx.strokeStyle='#111';ctx.lineWidth=1;poly([A,B,C,D]);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.strokeStyle='#4a4a4a';ctx.lineWidth=2.5*sc;poly([D,C]);ctx.stroke();
+    }else if(o.t===2){
+      const b=P(0,0,0),t=P(0,0,BH+3),rx=15*sc,ry=8.5*sc;
+      ctx.fillStyle='#eee';ctx.strokeStyle='#111';ctx.lineWidth=1.3;
+      ctx.beginPath();ctx.ellipse(b[0],b[1],rx,ry,0,0,7);ctx.fill();ctx.stroke();
+      ctx.fillRect(t[0]-rx,t[1],2*rx,b[1]-t[1]);ctx.beginPath();ctx.moveTo(t[0]-rx,t[1]);ctx.lineTo(b[0]-rx,b[1]);ctx.moveTo(t[0]+rx,t[1]);ctx.lineTo(b[0]+rx,b[1]);ctx.stroke();
+      ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(t[0],t[1],rx,ry,0,0,7);ctx.fill();ctx.stroke();
+    }else if(o.t===4){busDraw()}else{
+      const w0=wallR(o.f,R),w1=wallR(o.f1,R),c0=Math.cos(o.f)*w0,s0=Math.sin(o.f)*w0,c1=Math.cos(o.f1)*w1,s1=Math.sin(o.f1)*w1;
+      const g0=P(c0,s0,0),g1=P(c1,s1,0),t1=P(c1,s1,WH),t0=P(c0,s0,WH);
+      const sh=Math.round(232+14*Math.cos(o.m-2.2));
+      ctx.fillStyle='rgb('+sh+','+sh+','+sh+')';ctx.strokeStyle='#111';ctx.lineWidth=1;
+      poly([g0,g1,t1,t0]);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.lineCap='round';ctx.strokeStyle='#111';ctx.lineWidth=6*sc;poly([t0,t1]);ctx.stroke();
+      ctx.strokeStyle='#fff';ctx.lineWidth=3.6*sc;poly([t0,t1]);ctx.stroke();ctx.lineCap='butt';
+    }
+  }
+  if(plane)planeDraw();
+  ctx.font='600 10px "Source Sans Pro",Arial,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  for(const p of pops){
+    if(sc<.7)continue;
+    const q=P(p.x,p.y,BH+10+p.t*28),w=p.f?78:48;ctx.globalAlpha=Math.max(0,1-p.t/1.2);
+    ctx.fillStyle=p.f?'#111':'#fff';ctx.strokeStyle='#111';ctx.lineWidth=1;ctx.beginPath();
+    if(ctx.roundRect)ctx.roundRect(q[0]-w/2,q[1]-8,w,16,8);else ctx.rect(q[0]-w/2,q[1]-8,w,16);
+    ctx.fill();ctx.stroke();ctx.fillStyle=p.f?'#fff':'#111';
+    ctx.fillText((p.f?'Fling +':'+')+fmt(p.v),q[0],q[1]+.5);ctx.globalAlpha=1;
+  }
+}
+function fmt(n){
+  n=Math.floor(n);if(n<10000)return n.toLocaleString('en-US');
+  for(const [v,s] of [[1e9,'B'],[1e6,'M'],[1e3,'K']])if(n>=v){const x=n/v;return (x<10?x.toFixed(2):x<100?x.toFixed(1):Math.floor(x))+s}
+}
+function ui(){
+  $('funds').textContent=fmt(S.funds);
+  let r=0;for(let i=0;i<60;i++)r+=bins[i];
+  $('rate').textContent=fmt(r)+' / min';
+  $('run').textContent='Admitted this run '+fmt(S.run);
+  $('pct').textContent=(S.total/GOAL*100).toFixed(10)+'% of humanity';
+  $('fl').textContent=combo>0?'Fling x'+Math.pow(1.06,combo).toFixed(1)+' ('+combo+')  +'+fmt(flSum):'';
+  for(let i=0;i<RE;i++){
+    const c=cost(i),maxed=i<RE&&U[i].max!==undefined&&S.lv[i]>=U[i].max;
+    $('b'+i).className=(S.funds>=c&&!maxed)?'on':'';
+    $('p'+i).style.width=(maxed?100:Math.min(100,S.funds/c*100))+'%';
+    $('t'+i).textContent=maxed?'Max':(i===RE?'+'+gain()+' ':'')+fmt(c);
+  }
+}
+let last=performance.now();
+function tick(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(!paused){time+=dt;step(dt);saveT+=dt;if(saveT>3){saveT=0;save()}}
+  draw();ui();requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+addEventListener('beforeunload',save);
+})();
+</script>
 </body>
 </html>
