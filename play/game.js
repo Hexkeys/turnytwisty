@@ -37,7 +37,7 @@ function makeGuest(){
  const legR=svg("path",{d:"M0 7 L4 17",fill:"none","stroke-width":"3"});
  pose.append(head,body,armL,armR,legL,legR);g.append(shadow,pose);crowd.appendChild(g);
  return {node:g,pose,limbs:[armL,armR,legL,legR],x:entry.x+(Math.random()-.5)*12,y:entry.y+(Math.random()-.5)*12,
-  vx:0,vy:0,phase:Math.random()*6,fall:0,stun:0,walk:0,progress:0,side:1,hitCooldown:0};
+  vx:0,vy:0,phase:Math.random()*6,stun:0,walk:0,progress:0,side:1,hitCooldown:0};
 }
 function spawnGuest(){if(guests.length>=22)return;guests.push(makeGuest())}
 function distToBlade(x,y,angle){
@@ -48,61 +48,48 @@ function distToBlade(x,y,angle){
  return Math.abs(Math.sin(diff)*r)<11 && Math.cos(diff)>0;
 }
 function collide(g){
- // Four broad radial blades. The moving blade is a solid obstacle, not a decorative overlay.
- const theta=s.angle;
+ const dx=g.x-CX,dy=g.y-CY,r=Math.hypot(dx,dy)||1;
+ const a=Math.atan2(dy,dx),theta=s.angle*Math.PI/180;
+ let nearest=Infinity;
  for(let k=0;k<4;k++){
-  const a=theta+k*90;
-  if(distToBlade(g.x,g.y,a)){
-   const dx=g.x-CX,dy=g.y-CY,r=Math.hypot(dx,dy)||1;
-   const nx=dx/r,ny=dy/r;
-   const tx=-ny,ty=nx;
-   const bladeRad=(speed*Math.PI/180);
-   const tangential=Math.max(-1,Math.min(1,bladeRad*.045));
-   g.vx=nx*(38+speed*.17)+tx*tangential*75;
-   g.vy=ny*(38+speed*.17)+ty*tangential*75;
-   g.fall=.65;g.stun=.85;g.hitCooldown=.9;
-   return true;
-  }
+  const d=Math.atan2(Math.sin(a-(theta+k*Math.PI/2)),Math.cos(a-(theta+k*Math.PI/2)));
+  nearest=Math.min(nearest,Math.abs(Math.sin(d)*r));
+ }
+ if(r>34&&r<139&&nearest<16&&g.hitCooldown<=0){
+  const nx=dx/r,ny=dy/r,tx=-ny,ty=nx;
+  const shove=52+Math.min(speed*.12,48);
+  g.vx=nx*shove+tx*Math.sign(speed||1)*18;
+  g.vy=ny*shove+ty*Math.sign(speed||1)*18;
+  g.stun=.22;g.hitCooldown=.55;
+  return true;
  }
  return false;
 }
 function animateGuest(g,dt){
  g.phase+=dt*10;g.hitCooldown=Math.max(0,g.hitCooldown-dt);
- if(g.fall>0){
-  g.fall=Math.max(0,g.fall-dt);
-  g.vx*=Math.pow(.08,dt);g.vy*=Math.pow(.08,dt);
-  g.x+=g.vx*dt;g.y+=g.vy*dt;
-  g.pose.setAttribute("transform",`rotate(${78*(g.fall/.65)}) translate(0 4)`);
- }else{
-  g.pose.removeAttribute("transform");
-  if(g.stun>0)g.stun=Math.max(0,g.stun-dt);
-  else{
-   const target=g.side===0?entry:exit;
-   const dx=target.x-g.x,dy=target.y-g.y,len=Math.hypot(dx,dy)||1;
-   const pace=48+s.motors*3+s.entrance*2;
-   g.vx+=(dx/len*pace-g.vx)*Math.min(1,dt*4);
-   g.vy+=(dy/len*pace-g.vy)*Math.min(1,dt*4);
-   g.x+=g.vx*dt;g.y+=g.vy*dt;
-   if(g.side===0&&Math.hypot(g.x-CX,g.y-CY)<128)g.side=1;
-  }
+ if(g.stun>0)g.stun=Math.max(0,g.stun-dt);
+ const dx=(g.side===0?entry.x:exit.x)-g.x,dy=(g.side===0?entry.y:exit.y)-g.y,len=Math.hypot(dx,dy)||1;
+ const pace=48+s.motors*3+s.entrance*2;
+ if(g.stun<=0){
+  g.vx+=(dx/len*pace-g.vx)*Math.min(1,dt*4);
+  g.vy+=(dy/len*pace-g.vy)*Math.min(1,dt*4);
  }
- const walking=g.fall<=0&&g.stun<=0,sw=walking?Math.sin(g.phase)*18:0;
- g.limbs[0].setAttribute("d",`M0 -2 L${-5-sw*.1} ${4+sw*.08}`);
- g.limbs[1].setAttribute("d",`M0 -2 L${5+sw*.1} ${4-sw*.08}`);
- g.limbs[2].setAttribute("d",`M0 7 L${-4+sw*.18} 17`);
- g.limbs[3].setAttribute("d",`M0 7 L${4-sw*.18} 17`);
- g.node.setAttribute("transform",`translate(${g.x} ${g.y}) scale(.86)`);
- // The guest only earns admission after crossing the far side of the door.
+ g.x+=g.vx*dt;g.y+=g.vy*dt;
+ if(g.side===0&&Math.hypot(g.x-CX,g.y-CY)<128)g.side=1;
+ const sw=g.stun<=0?Math.sin(g.phase)*18:0;
+ g.limbs[0].setAttribute("d","M0 -2 L"+(-5-sw*.1)+" "+(4+sw*.08));
+ g.limbs[1].setAttribute("d","M0 -2 L"+(5+sw*.1)+" "+(4-sw*.08));
+ g.limbs[2].setAttribute("d","M0 7 L"+(-4+sw*.18)+" 17");
+ g.limbs[3].setAttribute("d","M0 7 L"+(4-sw*.18)+" 17");
+ g.node.setAttribute("transform","translate("+g.x+" "+g.y+") scale(.86)");
  const along=(g.x-CX)*dir.x+(g.y-CY)*dir.y;
  const lateral=Math.abs((g.x-CX)*(-dir.y)+(g.y-CY)*dir.x);
  if(along>140&&lateral<60){
   s.visitors++;const reward=1+s.blades*.15;s.cash+=reward;rateTimes.push(performance.now());
   g.node.remove();say("+"+fmt(reward)+" coins");return true;
  }
- // Recover after being knocked down, then continue toward the exit.
- if(g.fall===0&&g.stun===0&&Math.hypot(g.x-CX,g.y-CY)<142&&g.hitCooldown===0)collide(g);
- // If hit back toward entrance, they get back up and rejoin the queue.
- if(g.fall===0&&g.side===1&&along< -115){g.side=0;g.x=entry.x;g.y=entry.y+(Math.random()-.5)*18;}
+ if(g.stun<=0&&Math.hypot(g.x-CX,g.y-CY)<142)collide(g);
+ if(g.side===1&&along< -115){g.side=0;g.x=entry.x;g.y=entry.y+(Math.random()-.5)*18;}
  return false;
 }
 function rotate(deg){s.angle=(s.angle+deg)%360000;rotor.setAttribute("transform",`translate(510 310) rotate(${s.angle})`)}
